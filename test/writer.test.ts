@@ -111,3 +111,10 @@ test('the client of @exponentialcms/client fits GraphQLExecutor', () => {
   const fits: GraphQLExecutor = client;
   assert.ok(createWriter(fits));
 });
+
+test('files and broken selections are refused before anything is sent', async () => {
+  assert.throws(() => toFieldInputs([{ identifier: 'image', upload: {} } as never]), /multipart/);
+  const { executor: e, sent } = executor(() => ({}));
+  await assert.rejects(createWriter(e).preview('t', 'name } x {'), TypeError);
+  assert.equal(sent.length, 0);
+});

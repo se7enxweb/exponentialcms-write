@@ -83,7 +83,7 @@ is read-only). A mutation is never retried by the client unless you ask (`retry:
 
 ## Not yet
 
-Sections, object states, the trash (restore) and uploads (`uploadImage`, multipart) are not mutations of the GraphQL
+Sections, object states, the trash (restore) and file uploads (`uploadImage`, file fields: multipart) are not mutations of the GraphQL
 API yet, or not in this package; they follow with the kernel.
 
 ## License

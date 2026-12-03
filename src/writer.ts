@@ -17,8 +17,6 @@ export interface FieldInput {
   value?: string;
   /** RAW (default), TEXT or HTML: TEXT and HTML for rich text (ezxmltext) only. */
   format?: 'RAW' | 'TEXT' | 'HTML';
-  /** A file of a multipart request (images, files, media). */
-  upload?: unknown;
 }
 
 /** Fields as a list of FieldInput, or as an object of attribute identifier => value (RAW). */
@@ -68,6 +66,9 @@ export function toFieldInputs(fields: Fields): FieldInput[] {
     }
     if (field.format !== undefined && !['RAW', 'TEXT', 'HTML'].includes(field.format)) {
       throw new TypeError(`Not a field format: ${String(field.format)}`);
+    }
+    if ('upload' in field) {
+      throw new TypeError('File fields need a multipart request, which this package does not send yet');
     }
   }
   return list;
@@ -294,6 +295,9 @@ export class ExponentialWriter {
 
   /** Reads the version a preview token names, without signing in (the fields of `select`). */
   async preview<TContent = DefaultContent>(token: string, select = DEFAULT_SELECTION, options?: Omit<WriteOptions, 'select'>): Promise<TContent> {
+    if (select.trim() === '' || !balanced(select)) {
+      throw new TypeError('The selection is empty or has unbalanced braces');
+    }
     const query = `query ExponentialPreview($token: String!) { preview(token: $token) { ${select} } }`;
     const data = await this.executor.request<{ preview: TContent }>(query, { token }, { mutation: false, ...(options?.signal ? { signal: options.signal } : {}) });
     return data.preview;
