@@ -216,6 +216,29 @@ export const mutations = {
       answer: PAYLOAD(select),
     };
   },
+  assignSection(input: { nodeId: number; sectionId: number; scope?: 'subtree' | 'object' }, select?: string): MutationSpec {
+    return {
+      field: 'assignSection',
+      args: defined({
+        nodeId: { type: 'Int!', value: input.nodeId },
+        sectionId: { type: 'Int!', value: input.sectionId },
+        scope: { type: 'String', value: input.scope },
+      }),
+      answer: PAYLOAD(select),
+    };
+  },
+  setObjectStates(input: { id: number; states: string[] }, select?: string): MutationSpec {
+    for (const state of input.states) {
+      if (!/^[^/\s]+\/[^/\s]+$/.test(state)) {
+        throw new TypeError(`A state is group/state by identifier, not ${state}`);
+      }
+    }
+    return {
+      field: 'setObjectStates',
+      args: { id: { type: 'Int!', value: input.id }, states: { type: '[String!]!', value: input.states } },
+      answer: PAYLOAD(select),
+    };
+  },
   createPreviewToken(input: { id: number; version?: number; language?: string; ttl?: number }): MutationSpec {
     return {
       field: 'createPreviewToken',
@@ -301,6 +324,16 @@ export class ExponentialWriter {
 
   addLocation<TContent = DefaultContent>(input: Parameters<typeof mutations.addLocation>[0], options?: WriteOptions): Promise<ContentPayload<TContent>> {
     return this.one(mutations.addLocation(input, options?.select), options);
+  }
+
+  /** Puts the content of a location (with scope subtree, the default: and below it) into a section (section/assign). */
+  assignSection<TContent = DefaultContent>(input: Parameters<typeof mutations.assignSection>[0], options?: WriteOptions): Promise<ContentPayload<TContent>> {
+    return this.one(mutations.assignSection(input, options?.select), options);
+  }
+
+  /** Sets object states, each group/state by identifier (state/assign). */
+  setObjectStates<TContent = DefaultContent>(input: Parameters<typeof mutations.setObjectStates>[0], options?: WriteOptions): Promise<ContentPayload<TContent>> {
+    return this.one(mutations.setObjectStates(input, options?.select), options);
   }
 
   /** Creates an image from a file (multipart request; the client of @exponentialcms/client sends it). */

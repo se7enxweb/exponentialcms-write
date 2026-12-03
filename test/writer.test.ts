@@ -128,3 +128,13 @@ test('uploadImage and file fields carry the file to the client', async () => {
   assert.deepEqual(toFieldInputs([{ identifier: 'image', upload: file }]), [{ identifier: 'image', upload: file }]);
   assert.throws(() => mutations.uploadImage({ parentId: 1, file: 'a.jpg' as never }), TypeError);
 });
+
+test('assignSection and setObjectStates', async () => {
+  const { executor: e, sent } = executor(() => ({ m0: { status: 'DONE', contentId: 5, nodeId: 9, version: null, content: null } }));
+  const writer = createWriter(e);
+  await writer.assignSection({ nodeId: 9, sectionId: 3, scope: 'object' });
+  assert.match(sent[0]?.query ?? '', /m0: assignSection\(nodeId: \$m0_nodeId, sectionId: \$m0_sectionId, scope: \$m0_scope\)/);
+  await writer.setObjectStates({ id: 5, states: ['review/approved'] });
+  assert.deepEqual(sent[1]?.variables, { m0_id: 5, m0_states: ['review/approved'] });
+  assert.throws(() => mutations.setObjectStates({ id: 5, states: ['approved'] }), TypeError);
+});
