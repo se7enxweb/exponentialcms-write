@@ -113,8 +113,18 @@ test('the client of @exponentialcms/client fits GraphQLExecutor', () => {
 });
 
 test('files and broken selections are refused before anything is sent', async () => {
-  assert.throws(() => toFieldInputs([{ identifier: 'image', upload: {} } as never]), /multipart/);
+  assert.throws(() => toFieldInputs([{ identifier: 'image', upload: {} } as never]), /Blob or a File/);
   const { executor: e, sent } = executor(() => ({}));
   await assert.rejects(createWriter(e).preview('t', 'name } x {'), TypeError);
   assert.equal(sent.length, 0);
+});
+
+test('uploadImage and file fields carry the file to the client', async () => {
+  const { executor: e, sent } = executor(() => ({ m0: { status: 'PUBLISHED', contentId: 9, nodeId: 10, version: 1, content: null } }));
+  const file = new File([new Uint8Array([1])], 'a.jpg', { type: 'image/jpeg' });
+  await createWriter(e).uploadImage({ parentId: 52, file, alt: 'Harbour' });
+  assert.match(sent[0]?.query ?? '', /\$m0_file: Upload!/);
+  assert.equal(sent[0]?.variables?.['m0_file'], file);
+  assert.deepEqual(toFieldInputs([{ identifier: 'image', upload: file }]), [{ identifier: 'image', upload: file }]);
+  assert.throws(() => mutations.uploadImage({ parentId: 1, file: 'a.jpg' as never }), TypeError);
 });

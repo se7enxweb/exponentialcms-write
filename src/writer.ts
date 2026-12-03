@@ -17,6 +17,8 @@ export interface FieldInput {
   value?: string;
   /** RAW (default), TEXT or HTML: TEXT and HTML for rich text (ezxmltext) only. */
   format?: 'RAW' | 'TEXT' | 'HTML';
+  /** The file of a file field (ezimage, ezbinaryfile, ezmedia): a Blob or File; the client sends the request multipart. */
+  upload?: Blob;
 }
 
 /** Fields as a list of FieldInput, or as an object of attribute identifier => value (RAW). */
@@ -67,8 +69,8 @@ export function toFieldInputs(fields: Fields): FieldInput[] {
     if (field.format !== undefined && !['RAW', 'TEXT', 'HTML'].includes(field.format)) {
       throw new TypeError(`Not a field format: ${String(field.format)}`);
     }
-    if ('upload' in field) {
-      throw new TypeError('File fields need a multipart request, which this package does not send yet');
+    if ('upload' in field && !(typeof Blob !== 'undefined' && field.upload instanceof Blob)) {
+      throw new TypeError('The upload of a file field is a Blob or a File (sent as a multipart request)');
     }
   }
   return list;
@@ -191,6 +193,29 @@ export const mutations = {
       answer: PAYLOAD(select),
     };
   },
+  uploadImage(
+    input: { parentId: number; file: Blob; name?: string; alt?: string; classIdentifier?: string; fieldIdentifier?: string; nameIdentifier?: string; language?: string; publish?: boolean },
+    select?: string,
+  ): MutationSpec {
+    if (!(typeof Blob !== 'undefined' && input.file instanceof Blob)) {
+      throw new TypeError('uploadImage takes the file as a Blob or a File');
+    }
+    return {
+      field: 'uploadImage',
+      args: defined({
+        parentId: { type: 'Int!', value: input.parentId },
+        file: { type: 'Upload!', value: input.file },
+        name: { type: 'String', value: input.name },
+        alt: { type: 'String', value: input.alt },
+        classIdentifier: { type: 'String', value: input.classIdentifier },
+        fieldIdentifier: { type: 'String', value: input.fieldIdentifier },
+        nameIdentifier: { type: 'String', value: input.nameIdentifier },
+        language: { type: 'String', value: input.language },
+        publish: { type: 'Boolean', value: input.publish },
+      }),
+      answer: PAYLOAD(select),
+    };
+  },
   createPreviewToken(input: { id: number; version?: number; language?: string; ttl?: number }): MutationSpec {
     return {
       field: 'createPreviewToken',
@@ -276,6 +301,11 @@ export class ExponentialWriter {
 
   addLocation<TContent = DefaultContent>(input: Parameters<typeof mutations.addLocation>[0], options?: WriteOptions): Promise<ContentPayload<TContent>> {
     return this.one(mutations.addLocation(input, options?.select), options);
+  }
+
+  /** Creates an image from a file (multipart request; the client of @exponentialcms/client sends it). */
+  uploadImage<TContent = DefaultContent>(input: Parameters<typeof mutations.uploadImage>[0], options?: WriteOptions): Promise<ContentPayload<TContent>> {
+    return this.one(mutations.uploadImage(input, options?.select), options);
   }
 
   createPreviewToken(input: Parameters<typeof mutations.createPreviewToken>[0], options?: Omit<WriteOptions, 'select'>): Promise<PreviewToken> {

@@ -53,6 +53,7 @@ for plain values (`{ name: 'News' }`). `@exponentialcms/datatypes` writes each d
 | `hideContent({ nodeId })`, `revealContent({ nodeId })` | `hideContent`, `revealContent` |
 | `addLocation({ id, parentId })` | `addLocation` |
 | `createPreviewToken({ id, version?, language?, ttl? })` | `createPreviewToken` |
+| `uploadImage({ parentId, file, name?, alt?, ... })` | `uploadImage` (the file a Blob or File; the client sends it multipart) |
 | `preview(token, select?)` | the query `preview(token:)` |
 
 Each content mutation answers a `ContentPayload`: `status` (`PUBLISHED`, `DRAFT`, `PENDING`, `CANCELLED`, `DONE`,
@@ -83,7 +84,7 @@ is read-only). A mutation is never retried by the client unless you ask (`retry:
 
 ## Not yet
 
-Sections, object states, the trash (restore) and file uploads (`uploadImage`, file fields: multipart) are not mutations of the GraphQL
+Sections, object states and the trash (restore) are not mutations of the GraphQL
 API yet, or not in this package; they follow with the kernel.
 
 ## License
