@@ -55,6 +55,7 @@ for plain values (`{ name: 'News' }`). `@exponentialcms/datatypes` writes each d
 | `createPreviewToken({ id, version?, language?, ttl? })` | `createPreviewToken` |
 | `assignSection({ nodeId, sectionId, scope? })` | `assignSection` (kernel 6.0.15 from 2026-12-03) |
 | `setObjectStates({ id, states: ["group/state"] })` | `setObjectStates` (the same) |
+| `restoreContent({ id, parentId? })` | `restoreContent` (the same) |
 | `uploadImage({ parentId, file, name?, alt?, ... })` | `uploadImage` (the file a Blob or File; the client sends it multipart) |
 | `preview(token, select?)` | the query `preview(token:)` |
 
@@ -86,7 +87,7 @@ is read-only). A mutation is never retried by the client unless you ask (`retry:
 
 ## Not yet
 
-Restoring from the trash is not a mutation of the GraphQL
+Emptying the trash is not a mutation of the GraphQL
 API yet, or not in this package; they follow with the kernel.
 
 ## License

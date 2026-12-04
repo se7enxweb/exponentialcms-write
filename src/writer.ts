@@ -227,6 +227,13 @@ export const mutations = {
       answer: PAYLOAD(select),
     };
   },
+  restoreContent(input: { id: number; parentId?: number }, select?: string): MutationSpec {
+    return {
+      field: 'restoreContent',
+      args: defined({ id: { type: 'Int!', value: input.id }, parentId: { type: 'Int', value: input.parentId } }),
+      answer: PAYLOAD(select),
+    };
+  },
   setObjectStates(input: { id: number; states: string[] }, select?: string): MutationSpec {
     for (const state of input.states) {
       if (!/^[^/\s]+\/[^/\s]+$/.test(state)) {
@@ -329,6 +336,11 @@ export class ExponentialWriter {
   /** Puts the content of a location (with scope subtree, the default: and below it) into a section (section/assign). */
   assignSection<TContent = DefaultContent>(input: Parameters<typeof mutations.assignSection>[0], options?: WriteOptions): Promise<ContentPayload<TContent>> {
     return this.one(mutations.assignSection(input, options?.select), options);
+  }
+
+  /** Restores content from the trash, below its original parent or parentId (content/restore). */
+  restoreContent<TContent = DefaultContent>(input: Parameters<typeof mutations.restoreContent>[0], options?: WriteOptions): Promise<ContentPayload<TContent>> {
+    return this.one(mutations.restoreContent(input, options?.select), options);
   }
 
   /** Sets object states, each group/state by identifier (state/assign). */

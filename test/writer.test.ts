@@ -138,3 +138,12 @@ test('assignSection and setObjectStates', async () => {
   assert.deepEqual(sent[1]?.variables, { m0_id: 5, m0_states: ['review/approved'] });
   assert.throws(() => mutations.setObjectStates({ id: 5, states: ['approved'] }), TypeError);
 });
+
+test('restoreContent, with and without a parent', async () => {
+  const { executor: e, sent } = executor(() => ({ m0: { status: 'PUBLISHED', contentId: 5, nodeId: 9, version: 2, content: null } }));
+  const writer = createWriter(e);
+  await writer.restoreContent({ id: 5 });
+  assert.deepEqual(sent[0]?.variables, { m0_id: 5 });
+  await writer.restoreContent({ id: 5, parentId: 2 });
+  assert.match(sent[1]?.query ?? '', /restoreContent\(id: \$m0_id, parentId: \$m0_parentId\)/);
+});
