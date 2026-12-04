@@ -1,6 +1,6 @@
 {
   "name": "@exponentialcms/write",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Typed mutations of the Exponential CMS GraphQL API: create, update, translate, publish drafts, preview tokens, move, hide, reveal, add locations, delete, and batches of them in one request, under the permissions of the user.",
   "keywords": ["exponential", "exponential-cms", "graphql", "mutations", "headless", "typescript"],
   "homepage": "https://github.com/se7enxweb/exponentialcms-write#readme",

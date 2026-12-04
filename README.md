@@ -8,7 +8,7 @@ Every mutation runs the kernel's own operations (`content/publish`, `content/mov
 the request signs in as, with the workflows that hang on them: an approval answers `PENDING`, a workflow that cancels
 answers `CANCELLED`. Nothing here gets around a permission.
 
-> Status: 0.1.0, not published yet.
+> Status: 1.0.0, not published yet.
 
 ## Use
 
