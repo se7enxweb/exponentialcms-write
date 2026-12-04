@@ -1,95 +1,113 @@
 # @exponentialcms/write
 
-The typed mutations of the GraphQL API of [Exponential](https://github.com/se7enxweb/exponential): create content,
-write new versions, translate, publish drafts, make preview tokens and read drafts with them, move, hide, reveal, add
-locations, remove, and batches of them in one request.
+The typed mutations of the GraphQL API of [Exponential](https://github.com/se7enxweb/exponential), the maintained PHP
+CMS: create content, write new versions, translate, publish drafts, make preview tokens and read drafts with them,
+move, hide, reveal, add locations, change sections and object states, remove to the trash and restore, upload
+images, and batches of them in one request.
 
-Every mutation runs the kernel's own operations (`content/publish`, `content/move` ...) under the policies of the user
-the request signs in as, with the workflows that hang on them: an approval answers `PENDING`, a workflow that cancels
-answers `CANCELLED`. Nothing here gets around a permission.
+Every mutation runs the kernel's own operations under the policies of the user the request signs in as, with the
+workflows that hang on them: an approval answers `PENDING`, a workflow that cancels answers `CANCELLED`. Nothing here
+gets around a permission. No dependencies.
 
-> Status: 1.0.0, not published yet.
+> Status: 1.0.0, not published to npm yet (see [installation](docs/installation.md)).
 
-## Use
+## 30-second quick start
+
+```bash
+npm install @exponentialcms/write @exponentialcms/client
+```
 
 ```ts
-import { createClient, apiKey } from '@exponentialcms/client';
+import { apiKey, createClient } from '@exponentialcms/client';
 import { createWriter } from '@exponentialcms/write';
-import { fieldInput } from '@exponentialcms/datatypes';
 
 // a server: a personal API key with graphql:read and graphql:write
-const client = createClient({ url: 'https://www.example.com', siteaccess: 'site', auth: apiKey(process.env.EXPONENTIAL_API_KEY!) });
-const writer = createWriter(client);
+const writer = createWriter(createClient({
+  url: 'https://www.example.com',
+  siteaccess: 'site',
+  auth: apiKey(process.env['EXPONENTIAL_API_KEY'] ?? 'expk_missing'),
+}));
 
-const created = await writer.createContent({
+const draft = await writer.createContent({
   parentId: 556,
   classIdentifier: 'ng_article',
   fields: [
-    fieldInput('title', 'ezstring', 'Ten minutes of mobility'),
-    fieldInput('intro', 'ezxmltext', 'Stand up.\n\nStretch.', 'TEXT'),
+    { identifier: 'title', value: 'Ten minutes of mobility' },
+    { identifier: 'intro', value: 'Stand up.\n\nStretch.', format: 'TEXT' },
   ],
-  publish: false,                                  // leave a draft
+  publish: false,                                   // leave a draft
 });
-
-const { token } = await writer.createPreviewToken({ id: created.contentId!, version: created.version!, ttl: 600 });
-const draft = await writer.preview(token, 'name ... on ng_article { intro { html } }');   // also without signing in
-await writer.publishDraft({ id: created.contentId!, version: created.version! });
+const { token } = await writer.createPreviewToken({ id: draft.contentId ?? 0, version: draft.version ?? 1, ttl: 600 });
+const preview = await writer.preview(token, 'name ... on ng_article { intro { html } }'); // also without signing in
+const published = await writer.publishDraft({ id: draft.contentId ?? 0, version: draft.version ?? 1 });
+console.log(published.status); // 'PUBLISHED', or 'PENDING' when an approval workflow holds it
 ```
 
-`fields` is a list of `FieldInput` (`identifier`, `value`, `format`), or an object of attribute identifier to value
-for plain values (`{ name: 'News' }`). `@exponentialcms/datatypes` writes each datatype's format;
-`@exponentialcms/codegen` writes `FieldInputsByClass`, the fields each class takes.
+No site at hand? `npm run build && npm run examples` runs 13 examples against an in-memory repository.
 
-## The mutations
+## Features
 
-| Method | Server mutation |
+- **Every mutation** of the API as a typed method: `createContent`, `updateContent`, `translateContent`,
+  `publishDraft`, `deleteContent`, `restoreContent`, `moveContent`, `addLocation`, `hideContent`, `revealContent`,
+  `assignSection`, `setObjectStates`, `uploadImage`, `createPreviewToken`, plus `preview()` to read a draft by token.
+- **Fields** as a list of `FieldInput` (value, `TEXT`/`HTML` rich text, file `upload`) or as a plain object.
+- **Checked before sending**: identifiers, formats, uploads, states, selections, `id` xor `nodeId`.
+- **Values only in typed variables**, never in the document.
+- **Never retried** by the client: every call is marked as a mutation.
+- **Batches**: several mutations in one request, with aliases, and the partial answers when one fails.
+- **Your own selection** of the answer (`select`), typed with a type parameter.
+- **`buildMutation()` and `MutationSpec`** for mutations of schema extensions and custom request options.
+- **Any client**: needs only a `request()` method (`GraphQLExecutor`).
+
+## Compatibility
+
+| | Supported | Tested in CI |
+|---|---|---|
+| Node.js | 20, 22, 24 | yes |
+| Bun, Deno 2, Workers, edge functions, browsers (with a visitor's token) | current | no |
+| TypeScript | 5.x (built with 5.9) | yes |
+| Module formats | ESM and CommonJS, typed | yes |
+| `@exponentialcms/client` | 1.x (any `GraphQLExecutor` works) | yes (examples) |
+| Exponential | 6.0+ with mutations on; `assignSection`, `setObjectStates`, `restoreContent` need kernel 6.0.15 (from 2026-12-03) | no |
+
+## Documentation
+
+Start at **[docs/README.md](docs/README.md)**: reading paths for beginners, framework developers, operations and
+maintainers.
+
+| | |
 |---|---|
-| `createContent({ parentId, classIdentifier, fields, language?, remoteId?, publish? })` | `createContent` |
-| `updateContent({ id, fields, language?, publish? })` | `updateContent` (the other fields keep their value) |
-| `translateContent({ id, language, fields?, publish? })` | `translateContent` |
-| `publishDraft({ id, version })` | `publishDraft` |
-| `deleteContent({ id } or { nodeId }, trash?)` | `deleteContent` (to the trash unless `trash: false`) |
-| `moveContent({ nodeId, newParentId })` | `moveContent` |
-| `hideContent({ nodeId })`, `revealContent({ nodeId })` | `hideContent`, `revealContent` |
-| `addLocation({ id, parentId })` | `addLocation` |
-| `createPreviewToken({ id, version?, language?, ttl? })` | `createPreviewToken` |
-| `assignSection({ nodeId, sectionId, scope? })` | `assignSection` (kernel 6.0.15 from 2026-12-03) |
-| `setObjectStates({ id, states: ["group/state"] })` | `setObjectStates` (the same) |
-| `restoreContent({ id, parentId? })` | `restoreContent` (the same) |
-| `uploadImage({ parentId, file, name?, alt?, ... })` | `uploadImage` (the file a Blob or File; the client sends it multipart) |
-| `preview(token, select?)` | the query `preview(token:)` |
-
-Each content mutation answers a `ContentPayload`: `status` (`PUBLISHED`, `DRAFT`, `PENDING`, `CANCELLED`, `DONE`,
-`TRASHED`, `DELETED`), `contentId`, `nodeId`, `version`, and `content` with the fields of `select` (default
-`id name url`).
-
-## Batches
-
-```ts
-import { mutations } from '@exponentialcms/write';
-
-const answers = await writer.batch([
-  mutations.moveContent({ nodeId: 868, newParentId: 556 }),
-  mutations.hideContent({ nodeId: 868 }),
-  mutations.addLocation({ id: 312, parentId: 70 }),
-]);
-```
-
-One request; the server runs the mutations one after the other. There is no transaction across them: a mutation that
-fails answers `null` with an error, and the ones before it keep what they did. The client throws an
-`ExponentialGraphQLError` whose `data` holds the answers that came.
-
-## Errors
-
-Errors come from the client: `ExponentialGraphQLError` with the server's codes (`FORBIDDEN` for content the user may
-read but not change, `NOT_FOUND` for content the user may not read, `BAD_USER_INPUT`, `DISABLED` when the siteaccess
-is read-only). A mutation is never retried by the client unless you ask (`retry: { retryMutations: true }`).
+| [Getting started](docs/getting-started.md) | the first hour |
+| [Installation](docs/installation.md) | package managers, runtimes |
+| [Configuration](docs/configuration.md) | every option and input |
+| [API reference](docs/api-reference.md) | every export, generated from the source |
+| [Authentication and permissions](docs/authentication.md) | keys, tokens, policies, workflows |
+| [Errors and retries](docs/errors-and-retries.md) | codes, statuses, partial batches |
+| [Caching](docs/caching.md) | events and purges |
+| [Where to write from](docs/rendering-ssr-ssg-edge.md) | servers, jobs, edge, browsers |
+| [Languages](docs/i18n.md) | translations |
+| [Testing](docs/testing.md) | the mock repository |
+| [Security](docs/security.md), [Performance](docs/performance.md) | production |
+| [Field formats](docs/field-formats.md), [Creating and updating](docs/creating-and-updating.md), [Drafts and previews](docs/drafts-and-previews.md), [Locations and removal](docs/locations-and-removal.md), [Sections and states](docs/sections-and-states.md), [Uploads](docs/uploads.md), [Batches](docs/batches.md) | deep dives |
+| [Exponential background](docs/exponential-background.md) | the server |
+| [Troubleshooting](docs/troubleshooting.md), [FAQ](docs/faq.md), [Glossary](docs/glossary.md) | help |
+| [Upgrading](docs/upgrading.md), [Maintainers](docs/maintainers.md) | policy and development |
+| [Examples](examples/README.md) | 13 runnable programs |
 
 ## Not yet
 
-Emptying the trash is not a mutation of the GraphQL
-API yet, or not in this package; they follow with the kernel.
+Emptying the trash and `uploadFromUrl` have no method here (send the latter with a `MutationSpec` of your own).
+
+## Development
+
+```bash
+npm ci
+npm run lint && npm run typecheck && npm test && npm run build && npm run docs:check && npm run examples
+```
+
+See [docs/maintainers.md](docs/maintainers.md).
 
 ## License
 
 GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.
+See [LICENSE](LICENSE).
