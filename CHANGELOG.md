@@ -2,6 +2,8 @@
 
 ## 1.0.0 (not released yet)
 
+- Updated: The package builds itself when it is installed from its GitHub repository (`prepare`), checked in CI by
+  installing it as a git dependency (`npm run test:install`).
 - Updated: documentation: a guide per topic (getting started, installation, configuration of every input, authentication
   and permissions, errors and retries, caching, where to write from, languages, testing, security, performance,
   troubleshooting, FAQ, upgrading, maintainers, glossary), deep dives per mutation family and on field formats, an

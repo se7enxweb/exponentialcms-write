@@ -34,9 +34,10 @@ yarn add @exponentialcms/write@github:se7enxweb/exponentialcms-write @exponentia
 bun add github:se7enxweb/exponentialcms-write github:se7enxweb/exponentialcms-client
 ```
 
-The client builds itself on install (`prepare`). The writer has no `prepare` script yet: a GitHub install of it has no
-`dist/` and cannot be imported; until the npm release, build it from a clone (`npm ci && npm run build`) and install
-that directory, or pin the commit of a packed tarball (`npm pack`). Pin commits for reproducible builds.
+Both packages build themselves on install (their `prepare` scripts run `npm run build`, as npm does for every git
+dependency), so `dist/` is there and both ESM and CommonJS imports work. Pin commits for reproducible builds
+(`github:se7enxweb/exponentialcms-write#<commit>`). CI proves it on every push: `npm run test:install` installs the
+repository as a git dependency into an empty project and imports it.
 
 ## Runtimes
 

@@ -101,5 +101,5 @@ fixed by the next version.
 4. `npm pack`, inspect: `dist/`, `src/`, `docs/`, README, LICENSE, CHANGELOG; no build or test output.
 5. A maintainer tags `v<version>`, publishes with the maintainers' credentials, creates the GitHub release.
 6. Never move or re-create a tag; never re-publish a version.
-7. Consider a `prepare` script before the first release: a GitHub install has no `dist/` today
-   ([installation.md](installation.md#before-the-first-npm-release)).
+7. Keep the `prepare` script: GitHub installs depend on it ([installation.md](installation.md#before-the-first-npm-release));
+   `npm run test:install` checks it.
