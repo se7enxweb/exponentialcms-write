@@ -1,5 +1,7 @@
 # @exponentialcms/write
 
+[![CI](https://github.com/se7enxweb/exponentialcms-write/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-write/actions/workflows/ci.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE)
+
 The typed mutations of the GraphQL API of [Exponential](https://github.com/se7enxweb/exponential), the maintained PHP
 CMS: create content, write new versions, translate, publish drafts, make preview tokens and read drafts with them,
 move, hide, reveal, add locations, change sections and object states, remove to the trash and restore, upload
@@ -109,5 +111,7 @@ See [docs/maintainers.md](docs/maintainers.md).
 
 ## License
 
-GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.
-See [LICENSE](LICENSE).
+Available under the GNU General Public License v2.0 or later, the GNU Lesser General Public License v2.1
+or later, or the MIT License, at your choice: `(GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT)`.
+Copyright (c) 2026 7x (se7enx.com); Copyright (C) Exponential Foundation and 7x. See [LICENSE](LICENSE), [LICENSE-GPL-2.0-or-later](LICENSE-GPL-2.0-or-later),
+[LICENSE-LGPL-2.1-or-later](LICENSE-LGPL-2.1-or-later) and [LICENSE-MIT](LICENSE-MIT).

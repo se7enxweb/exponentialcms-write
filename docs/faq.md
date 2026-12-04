@@ -45,4 +45,4 @@ a key.
 **Which server version do I need?** Exponential 6.0 with the GraphQL API and mutations on; `assignSection`,
 `setObjectStates` and `restoreContent` need kernel 6.0.15 (from 2026-12-03).
 
-**Is it free?** GNU GPL v2.0 or later.
+**Is it free?** GNU GPL v2.0 or later, GNU LGPL v2.1 or later, or MIT, at your choice (see [LICENSE](../LICENSE)).
