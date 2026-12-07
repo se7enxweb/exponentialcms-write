@@ -2,7 +2,7 @@
 
 **What this is.** Everything that can come back from a write: the errors the writer throws itself before sending,
 the errors of the client and the server's codes, the statuses that are not errors (`PENDING`, `CANCELLED`), partial
-batches, and why mutations are not retried. **When to use it.** Writing error handling for imports, editor tools and
+batches, why mutations are not retried, and why there is no offline queue. **When to use it.** Writing error handling for imports, editor tools and
 form handlers.
 
 Quick example:
@@ -124,6 +124,40 @@ again (example 13), or read the version number before publishing again.
 write you send is idempotent.
 
 `preview()` is a query (`mutation: false`): the client retries it as any query.
+
+## Online only: no offline queue
+
+The writer sends a mutation at the moment you call it and keeps nothing: there is **no offline queue**, no local
+store and no background resend. When the network is down, the call rejects (`ExponentialNetworkError`,
+`ExponentialTimeoutError`) and the write is in your hands. This is on purpose: a queued write sent minutes or hours
+later can meet content that changed in between, a key that expired or a workflow that now holds it, and only your
+application knows whether it should still happen.
+
+What to do on a network error:
+
+1. **Find out whether it ran.** The request may have reached the server before the connection dropped. Read before
+   you write again: `content(remoteId:)` for a create, the current version number for an update or a publish, the
+   node's parent for a move.
+2. **Make writes safe to repeat.** Give created content a `remoteId` from your own id (`import:<guid>`,
+   `form:<submission id>`): a second attempt can then look it up and update instead of creating a duplicate. Updates
+   that set whole field values are safe to repeat; a move or a publish is not, so check first.
+3. **Keep unsent work yourself.** A form or an editor that must survive going offline stores the input in its own
+   storage (IndexedDB, a database table, a job queue) and calls the writer again when it is back online, after step 1.
+   A server-side import does the same with its job queue and its own retry policy.
+
+```ts
+import { ExponentialNetworkError, ExponentialTimeoutError } from '@exponentialcms/client';
+
+const remoteId = 'form:2026-12-06-0042';
+try {
+  await writer.createContent({ parentId: 556, classIdentifier: 'ng_article', remoteId, fields: { title: 'Hello' } });
+} catch (error) {
+  if (!(error instanceof ExponentialNetworkError || error instanceof ExponentialTimeoutError)) throw error;
+  // it may have run: look before sending it again
+  const found = await client.request<{ content: { id: number } | null }>('query ($r: String!) { content(remoteId: $r) { id } }', { r: remoteId });
+  if (!found.content) console.log('not created: keep the input and try again when the network is back');
+}
+```
 
 ## Rate limits
 

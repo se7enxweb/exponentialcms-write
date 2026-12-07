@@ -23,9 +23,9 @@ npm install @exponentialcms/write @exponentialcms/client
 `request()` method ([`GraphQLExecutor`](api-reference.md#graphqlexecutor)). Install `@exponentialcms/client` unless
 you bring your own executor.
 
-### Before the first npm release
+### From GitHub
 
-Until version 1.0.0 is on the npm registry, install both from GitHub:
+To try commits that are not released yet, install both from GitHub:
 
 ```bash
 npm install github:se7enxweb/exponentialcms-write github:se7enxweb/exponentialcms-client
@@ -44,12 +44,14 @@ repository as a git dependency into an empty project and imports it.
 | Runtime | Version | Tested in CI | Notes |
 |---|---|---|---|
 | Node.js | 20, 22, 24 | yes, every push | `File` and `Blob` are global (uploads) |
-| Bun | current | no | standard Web APIs only |
-| Deno | 2.x | no | `npm:` specifiers |
-| Cloudflare Workers, Vercel / Netlify edge, Deno Deploy | current | no | the writer runs anywhere the client does; keep keys in the platform's secrets |
+| Bun | 1.x | yes, every push (runtime cases over HTTP) | standard Web APIs only |
+| Deno | 2.x | yes, every push (runtime cases over HTTP) | `npm:` specifiers |
+| Cloudflare Workers (workerd) | current | yes, every push (runtime cases over HTTP) | keep keys in the platform's secrets |
+| Vercel / Netlify edge, Deno Deploy | current | no | the writer runs anywhere the client does; keep keys in the platform's secrets |
 | Browsers | current | no | only with a **visitor's own OAuth token**; never a key that may write |
 
-"No" means the package uses nothing but standard JavaScript (the writer itself) and standard Web APIs (the client),
+The runtime cases send real mutations, multipart uploads of a `File` and a `Blob`, timeouts and aborts with each
+runtime's own `fetch`, `FormData` and `AbortSignal` to a test server. "No" means the package uses nothing but standard JavaScript (the writer itself) and standard Web APIs (the client),
 which these runtimes provide, but CI does not run there.
 
 ## Module formats
