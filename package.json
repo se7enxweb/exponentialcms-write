@@ -1,6 +1,6 @@
 {
   "name": "@exponentialcms/write",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Typed mutations of the Exponential CMS GraphQL API: create, update, translate, publish drafts, preview tokens, move, hide, reveal, add locations, delete, and batches of them in one request, under the permissions of the user.",
   "keywords": [
     "exponential",
@@ -67,7 +67,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@exponentialcms/client": "github:se7enxweb/exponentialcms-client#33e7880b78b978366a4197ec7fde26252299e6f7",
+    "@exponentialcms/client": "^1.0.2",
     "@types/node": "20.19.43",
     "eslint": "10.16.0",
     "typescript": "5.9.3",
