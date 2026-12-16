@@ -17,10 +17,6 @@ online-only: there is no offline queue.
 
 ## Install
 
-> Not on npm yet: until the first release, install from GitHub with
-> `npm i github:se7enxweb/exponentialcms-write github:se7enxweb/exponentialcms-client`
-> (see [installation](docs/installation.md)).
-
 ```bash
 npm i @exponentialcms/write @exponentialcms/client
 ```

@@ -12,7 +12,7 @@ import { sdkEventName, tagsForEvent } from '@exponentialcms/client';
 // after writer.updateContent({ id: 312, ... }) on node 868 below 556, the server sends:
 const event = { id: 'e1', event: 'update', time: '2026-12-04T10:00:00Z', objectId: 312, nodeIds: [868], parentNodeIds: [556] };
 sdkEventName(event.event); // 'content.published'
-tagsForEvent(event);       // ['c312', 'l868', 'pl556', 'l556']
+tagsForEvent(event);       // ['c312', 'l868', 'pl556', 'l556', 'p556', 'dq']
 ```
 
 ## The writer caches nothing
